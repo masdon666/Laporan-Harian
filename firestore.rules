@@ -1,0 +1,55 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Default deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Helper functions
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    // Report Validation
+    function isValidReport(data) {
+      return data.userId == request.auth.uid 
+        && data.tgl is string && data.tgl.size() <= 20
+        && data.employee is string && data.employee.size() <= 100
+        && data.initialCapital is number
+        && data.totalOmzet is number
+        && data.totalExpenses is number
+        && data.netProfit is number
+        && data.remainingCapital is number
+        && data.createdAt == request.time;
+    }
+
+    match /reports/{reportId} {
+      allow list: if isSignedIn() && resource.data.userId == request.auth.uid;
+      allow get: if isSignedIn() && resource.data.userId == request.auth.uid;
+      allow create: if isSignedIn() 
+        && isValidReport(incoming())
+        && isValidId(reportId);
+      
+      // Reports are generally immutable in this app, but if we allowed updates:
+      allow update: if false; // Strict policy for now
+      allow delete: if isSignedIn() && resource.data.userId == request.auth.uid;
+    }
+  }
+}

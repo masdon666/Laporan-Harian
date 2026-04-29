@@ -1,0 +1,27 @@
+{
+  "entities": {
+    "Report": {
+      "title": "Sale Report",
+      "description": "A daily digital sales and expense report.",
+      "type": "object",
+      "properties": {
+        "date": { "type": "string", "format": "date", "description": "Date of the report" },
+        "employee": { "type": "string", "description": "Name of the employee" },
+        "initialCapital": { "type": "number", "description": "Starting cash amount" },
+        "totalOmzet": { "type": "number", "description": "Total sales amount" },
+        "totalExpenses": { "type": "number", "description": "Total expense amount" },
+        "netProfit": { "type": "number", "description": "Net profit (Omzet - Expenses)" },
+        "remainingCapital": { "type": "number", "description": "Residual capital (Initial - Expenses)" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Timestamp when report was created" },
+        "userId": { "type": "string", "description": "ID of the user who created this report" }
+      },
+      "required": ["date", "totalOmzet", "netProfit", "createdAt", "userId"]
+    }
+  },
+  "firestore": {
+    "/reports/{reportId}": {
+      "schema": "Report",
+      "description": "Collection of sale reports."
+    }
+  }
+}
